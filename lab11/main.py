@@ -60,7 +60,7 @@ ax.set_ylabel("Баллы")
 fig.savefig(charts / "04_study_score.png", bbox_inches="tight")
 plt.close(fig)
 
-# Задание 5. Две панели
+#task 5 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
 axes[0].plot(days, visitors, marker="o")
