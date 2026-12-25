@@ -1,8 +1,6 @@
 import csv
 
-
 def load_vacancies(path):
-    """Читает CSV с вакансиями и возвращает список словарей."""
     rows = []
     with open(path, encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
