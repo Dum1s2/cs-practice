@@ -159,6 +159,21 @@ def plot_salary_hist(rows):
     plt.close(fig)
 
 
+def plot_salary_scatter(rows):
+    """Строит точечный график: нижняя vs верхняя граница зарплаты."""
+    salary_from = [row["salary_from"] for row in rows]
+    salary_to = [row["salary_to"] for row in rows]
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.scatter(salary_from, salary_to, alpha=0.3, s=12)
+    ax.set_title("Нижняя и верхняя границы зарплаты")
+    ax.set_xlabel("Зарплата от (salary_from), руб.")
+    ax.set_ylabel("Зарплата до (salary_to), руб.")
+    ax.grid(True, alpha=0.3)
+    fig.savefig("charts/salary_scatter.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     rows = load_vacancies("data/source.csv")
 
@@ -217,6 +232,7 @@ def main():
     plot_by_date(rows)
     plot_by_experience(rows)
     plot_salary_hist(rows)
+    plot_salary_scatter(rows)
 
 
 if __name__ == "__main__":
