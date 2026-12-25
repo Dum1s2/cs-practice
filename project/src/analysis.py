@@ -1,3 +1,4 @@
+import numpy as np
 from load_data import load_vacancies
 
 
@@ -91,6 +92,20 @@ def save_answers(lines, path):
             file.write(line + "\n")
 
 
+def run_numpy_block(rows):
+    """Выполняет простые расчёты и срез таблицы в NumPy."""
+    values = np.array([get_avg_salary(row) for row in rows])
+    print("\n--- NumPy ---")
+    print(values.shape)
+    print(values.mean(), values.max())
+    above_average = values[values > values.mean()]
+    print(len(above_average))
+
+    table = np.array([[row["salary_from"], row["salary_to"]] for row in rows])
+    print(table.shape)
+    print(table[:3, :2])
+
+
 def main():
     rows = load_vacancies("data/source.csv")
 
@@ -145,6 +160,7 @@ def main():
         print(line)
 
     save_answers(lines, "results/answers.txt")
+    run_numpy_block(rows)
 
 
 if __name__ == "__main__":
