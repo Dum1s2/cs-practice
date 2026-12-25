@@ -45,6 +45,30 @@ def average_by_group(rows, key):
     return result
 
 
+def average_by_month(rows):
+    """Считает среднюю зарплату по вилке по месяцам (YYYY-MM)."""
+    groups = {}
+    for row in rows:
+        month = row["date"][:7]
+        if month not in groups:
+            groups[month] = []
+        groups[month].append(get_avg_salary(row))
+
+    result = {}
+    for month in sorted(groups):
+        result[month] = calc_mean(groups[month])
+    return result
+
+
+def count_by_month(rows):
+    """Считает количество вакансий по месяцам."""
+    counts = {}
+    for row in rows:
+        month = row["date"][:7]
+        counts[month] = counts.get(month, 0) + 1
+    return counts
+
+
 def find_max_group(values_by_group):
     """Находит группу с наибольшим значением."""
     best_name = ""
@@ -84,6 +108,9 @@ def main():
     city_means = average_by_group(rows, "city")
     city_counts = count_by_group(rows, "city")
 
+    month_means = average_by_month(rows)
+    month_counts = count_by_month(rows)
+
     lines = [
         f"Строк в файле: {len(rows)}",
         f"Сумма salary_from: {format_rub(total_from)}",
@@ -95,6 +122,11 @@ def main():
 
     for name in exp_means:
         lines.append(f"  {name}: {format_rub(exp_means[name])} ({exp_counts[name]} вакансий)")
+
+    lines.append("")
+    lines.append("Средняя зарплата по месяцам:")
+    for month in month_means:
+        lines.append(f"  {month}: {format_rub(month_means[month])} ({month_counts[month]} вакансий)")
 
     lines.append("")
     lines.append("Сравнение двух городов:")
