@@ -21,6 +21,45 @@ def get_avg_salary(row):
     return (row["salary_from"] + row["salary_to"]) / 2
 
 
+def count_by_group(rows, key):
+    """Считает количество строк в каждой группе."""
+    counts = {}
+    for row in rows:
+        name = row[key]
+        counts[name] = counts.get(name, 0) + 1
+    return counts
+
+
+def average_by_group(rows, key):
+    """Считает среднюю зарплату по вилке для каждой группы."""
+    groups = {}
+    for row in rows:
+        name = row[key]
+        if name not in groups:
+            groups[name] = []
+        groups[name].append(get_avg_salary(row))
+
+    result = {}
+    for name in groups:
+        result[name] = calc_mean(groups[name])
+    return result
+
+
+def find_max_group(values_by_group):
+    """Находит группу с наибольшим значением."""
+    best_name = ""
+    best_value = -1.0
+    for name in values_by_group:
+        if values_by_group[name] > best_value:
+            best_name = name
+            best_value = values_by_group[name]
+    return best_name, best_value
+
+
+def format_rub(value):
+    return f"{value:,.0f} руб.".replace(",", " ")
+
+
 def save_answers(lines, path):
     """Записывает строки с результатами в текстовый файл."""
     with open(path, "w", encoding="utf-8") as file:
@@ -38,12 +77,37 @@ def main():
     mean_from = calc_mean(salary_from_list)
     mean_avg_salary = calc_mean(avg_salaries)
 
+    exp_means = average_by_group(rows, "experience")
+    exp_counts = count_by_group(rows, "experience")
+    top_exp_name, top_exp_value = find_max_group(exp_means)
+
+    city_means = average_by_group(rows, "city")
+    city_counts = count_by_group(rows, "city")
+
     lines = [
         f"Строк в файле: {len(rows)}",
-        f"Сумма salary_from: {total_from:,.0f} руб.".replace(",", " "),
-        f"Среднее salary_from: {mean_from:,.0f} руб.".replace(",", " "),
-        f"Средняя зарплата по вилке (from+to)/2: {mean_avg_salary:,.0f} руб.".replace(",", " "),
+        f"Сумма salary_from: {format_rub(total_from)}",
+        f"Среднее salary_from: {format_rub(mean_from)}",
+        f"Категория опыта с самой высокой средней зарплатой: {top_exp_name} ({format_rub(top_exp_value)})",
+        "",
+        "Средняя зарплата по опыту:",
     ]
+
+    for name in exp_means:
+        lines.append(f"  {name}: {format_rub(exp_means[name])} ({exp_counts[name]} вакансий)")
+
+    lines.append("")
+    lines.append("Сравнение двух городов:")
+    lines.append(
+        f"  Москва: {format_rub(city_means['Москва'])} ({city_counts['Москва']} вакансий)"
+    )
+    lines.append(
+        f"  Санкт-Петербург: {format_rub(city_means['Санкт-Петербург'])} ({city_counts['Санкт-Петербург']} вакансий)"
+    )
+    diff = city_means["Москва"] - city_means["Санкт-Петербург"]
+    lines.append(f"  Разница (Москва - СПб): {format_rub(diff)}")
+    lines.append("")
+    lines.append(f"Средняя зарплата по вилке (salary_from + salary_to) / 2: {format_rub(mean_avg_salary)}")
 
     for line in lines:
         print(line)
