@@ -145,6 +145,20 @@ def plot_by_experience(rows):
     plt.close(fig)
 
 
+def plot_salary_hist(rows):
+    """Строит гистограмму распределения средней зарплаты по вилке."""
+    values = [get_avg_salary(row) for row in rows]
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.hist(values, bins=30, edgecolor="white")
+    ax.set_title("Распределение средней зарплаты по вилке")
+    ax.set_xlabel("Средняя зарплата, руб.")
+    ax.set_ylabel("Количество вакансий")
+    ax.grid(axis="y", alpha=0.3)
+    fig.savefig("charts/salary_hist.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     rows = load_vacancies("data/source.csv")
 
@@ -202,6 +216,7 @@ def main():
     run_numpy_block(rows)
     plot_by_date(rows)
     plot_by_experience(rows)
+    plot_salary_hist(rows)
 
 
 if __name__ == "__main__":
