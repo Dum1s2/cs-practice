@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import numpy as np
 from load_data import load_vacancies
 
@@ -106,6 +107,26 @@ def run_numpy_block(rows):
     print(table[:3, :2])
 
 
+def plot_by_date(rows):
+    """Строит линейный график средней зарплаты по датам публикации."""
+    daily_means = average_by_group(rows, "date")
+    dates = sorted(daily_means)
+    values = [daily_means[day] for day in dates]
+
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    ax.plot(dates, values, marker="o", linewidth=1.8, markersize=4)
+    ax.set_title("Средняя зарплата по датам публикации")
+    ax.set_xlabel("Дата")
+    ax.set_ylabel("Средняя зарплата, руб.")
+    ax.tick_params(axis="x", rotation=45)
+    step = max(1, len(dates) // 10)
+    ax.set_xticks(range(0, len(dates), step))
+    ax.set_xticklabels([dates[i][5:] for i in range(0, len(dates), step)])
+    ax.grid(True, alpha=0.3)
+    fig.savefig("charts/by_date.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     rows = load_vacancies("data/source.csv")
 
@@ -161,6 +182,7 @@ def main():
 
     save_answers(lines, "results/answers.txt")
     run_numpy_block(rows)
+    plot_by_date(rows)
 
 
 if __name__ == "__main__":
