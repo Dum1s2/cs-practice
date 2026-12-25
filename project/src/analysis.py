@@ -127,6 +127,24 @@ def plot_by_date(rows):
     plt.close(fig)
 
 
+def plot_by_experience(rows):
+    """Строит столбчатую диаграмму средней зарплаты по опыту работы."""
+    exp_means = average_by_group(rows, "experience")
+    order = ["Нет опыта", "От 1 года до 3 лет", "От 3 до 6 лет", "Более 6 лет"]
+    categories = [name for name in order if name in exp_means]
+    values = [exp_means[name] for name in categories]
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.bar(categories, values)
+    ax.set_title("Средняя зарплата по опыту работы")
+    ax.set_xlabel("Опыт работы")
+    ax.set_ylabel("Средняя зарплата, руб.")
+    ax.set_ylim(bottom=0)
+    ax.grid(axis="y", alpha=0.3)
+    fig.savefig("charts/by_experience.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     rows = load_vacancies("data/source.csv")
 
@@ -183,6 +201,7 @@ def main():
     save_answers(lines, "results/answers.txt")
     run_numpy_block(rows)
     plot_by_date(rows)
+    plot_by_experience(rows)
 
 
 if __name__ == "__main__":
